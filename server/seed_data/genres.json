@@ -1,0 +1,38 @@
+[
+  {
+    "genre_id": 1,
+    "name": "Comedy"
+  },
+  {
+    "genre_id": 2,
+    "name": "Drama"
+  },
+  {
+    "genre_id": 3,
+    "name": "Western"
+  },
+  {
+    "genre_id": 4,
+    "name": "Fantasy"
+  },
+  {
+    "genre_id": 5,
+    "name": "Thriller"
+  },
+  {
+    "genre_id": 6,
+    "name": "Sci-Fi"
+  },
+  {
+    "genre_id": 7,
+    "name": "Action"
+  },
+  {
+    "genre_id": 8,
+    "name": "Mystery"
+  },
+  {
+    "genre_id": 9,
+    "name": "Crime"
+  }
+]

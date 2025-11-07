@@ -1,0 +1,90 @@
+package utils
+
+import (
+	"context"
+	"os"
+	"time"
+
+	"github.com/golang-jwt/jwt/v5"
+	database "github.com/virtuality0/magic-stream/server/magic-stream/db"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+)
+
+type SignedDetails struct {
+	UserId    string
+	FirstName string
+	LastName  string
+	Email     string
+	Role      string
+	jwt.RegisteredClaims
+}
+
+var SecretKey = os.Getenv("JWT_SECRET")
+var RefreshTokenKey = os.Getenv("REFRESH_KEY")
+var users mongo.Collection = *database.OpenCollection("users")
+
+func GenerateTokens(email, firstName, lastName, role, userId string) (string, string, error) {
+	claims := &SignedDetails{
+		Email:     email,
+		FirstName: firstName,
+		LastName:  lastName,
+		UserId:    userId,
+		Role:      role,
+		RegisteredClaims: jwt.RegisteredClaims{
+			Issuer:    "MagicStream",
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
+		},
+	}
+
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	signedToken, err := token.SignedString([]byte(SecretKey))
+
+	if err != nil {
+		return "", "", err
+	}
+
+	refreshClaims := &SignedDetails{
+		Email:     email,
+		FirstName: firstName,
+		LastName:  lastName,
+		UserId:    userId,
+		Role:      role,
+		RegisteredClaims: jwt.RegisteredClaims{
+			Issuer:    "MagicStream",
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * 7 * time.Hour)),
+		},
+	}
+
+	refreshToken := jwt.NewWithClaims(jwt.SigningMethodHS256, refreshClaims)
+	signedRefreshToken, err := refreshToken.SignedString([]byte(RefreshTokenKey))
+
+	if err != nil {
+		return "", "", err
+	}
+
+	return signedToken, signedRefreshToken, nil
+}
+
+func UpdateTokens(userId, token, refreshToken string) (err error) {
+	var ctx, cancel = context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	updateAt, _ := time.Parse(time.RFC3339, time.Now().Format(time.RFC3339))
+	updatedData := bson.M{
+		"$set": bson.M{
+			"token":         token,
+			"refresh_token": refreshToken,
+			"updated_at":    updateAt,
+		},
+	}
+
+	_, err = users.UpdateOne(ctx, bson.M{"user_id": userId}, updatedData)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}

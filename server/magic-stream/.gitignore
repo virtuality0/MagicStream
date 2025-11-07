@@ -1,0 +1,39 @@
+# Binaries for programs and plugins
+*.exe
+*.dll
+*.so
+*.dylib
+*.wasm
+*.o
+
+# Test binaries
+*_test
+
+# Build outputs
+/bin/
+/pkg/
+
+# Dependency directories
+/vendor/
+
+# Environment variables
+.env
+.env.*
+
+# IDE-specific files (common examples)
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+*.sublime-project
+*.sublime-workspace
+
+# Go module cache
+/go.mod.sum
+/go.sum
+
+# Other temporary or generated files
+tmp/
+log/
+*.log

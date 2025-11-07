@@ -1,0 +1,26 @@
+[
+  {
+    "rank": 0,
+    "sentiment": "NotRanked"
+  },
+  {
+    "rank": 1,
+    "sentiment": "Excellent"
+  },
+  {
+    "rank": 2,
+    "sentiment": "Good"
+  },
+  {
+    "rank": 3,
+    "sentiment": "Okay"
+  },
+  {
+    "rank": 4,
+    "sentiment": "Bad"
+  },
+  {
+    "rank": 5,
+    "sentiment": "Terrible"
+  }
+]
