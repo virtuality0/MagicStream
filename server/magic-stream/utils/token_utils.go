@@ -2,9 +2,11 @@ package utils
 
 import (
 	"context"
+	"errors"
 	"os"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	database "github.com/virtuality0/magic-stream/server/magic-stream/db"
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -87,4 +89,20 @@ func UpdateTokens(userId, token, refreshToken string) (err error) {
 	}
 
 	return nil
+}
+
+func GetAccessToken(c *gin.Context) (string, error) {
+	authHeader := c.Request.Header.Get("Authorization")
+	if authHeader == "" {
+		return "", errors.New("Auth header is required.")
+	}
+
+	// token is like : Bearer jfsdlfjslfjslfjsl ( so we're getting a slice that starts from len(Bearer) index upto the end')
+	tokenString := authHeader[len("Bearer "):]
+
+	if tokenString == "" {
+		return "", errors.New("Token not found")
+	}
+
+	return tokenString, nil
 }
