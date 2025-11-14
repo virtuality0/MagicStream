@@ -106,3 +106,33 @@ func GetAccessToken(c *gin.Context) (string, error) {
 
 	return tokenString, nil
 }
+
+func GetUserIdFromContext(c *gin.Context) (string, error) {
+	userId, exists := c.Get("userId")
+	if !exists {
+		return "", errors.New("No userId found")
+	}
+
+	// type assertion
+	id, ok := userId.(string)
+	if !ok {
+		return "", errors.New("No userId found")
+	}
+
+	return id, nil
+}
+
+func GetRoleFromContext(c *gin.Context) (string, error) {
+	role, exists := c.Get("role")
+
+	if !exists {
+		return "", errors.New("No role found in the context")
+	}
+
+	userRole, ok := role.(string)
+	if !ok {
+		return "", errors.New("Role not found")
+	}
+
+	return userRole, nil
+}
